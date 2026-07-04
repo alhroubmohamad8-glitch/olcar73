@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>بيلي - مصاص الدماء</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #0a0015;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            background: linear-gradient(145deg, #8b3fcf, #4a0a2e);
+            border-radius: 48px 48px 32px 32px;
+            padding: 24px 20px 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7), 0 0 0 2px #b77cf0 inset, 0 0 40px #8b3fcf55;
+            color: #fff;
+            transition: background 0.3s, border-color 0.3s;
+            position: relative;
+            border: 2px solid #8b0000;
+        }
+        .app-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #8b0000, #4a0a2e, #8b0000, #4a0a2e);
+            background-size: 300% 300%;
+            z-index: -1;
+            animation: bloodGlow 4s ease-in-out infinite;
+            opacity: 0.5;
+        }
+        @keyframes bloodGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ===== شاشة تسجيل الدخول ===== */
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+            position: relative;
+            z-index: 1;
+            padding: 20px 0;
+        }
+        .login-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b0000, #4a0a2e);
+            border: 4px solid #ffd700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            box-shadow: 0 0 40px #ff000066;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 8px #8b000088, 0 12px 30px rgba(0,0,0,0.8), 0 0 40px #ff000044; }
+            50% { box-shadow: 0 0 0 12px #8b0000cc, 0 12px 30px rgba(0,0,0,0.8), 0 0 80px #ff000088; }
+            100% { box-shadow: 0 0 0 8px #8b000088, 0 12px 30px rgba(0,0,0,0.8), 0 0 40px #ff000044; }
+        }
+        .login-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #ffd700;
+            text-shadow: 0 0 30px #ff000066, 0 0 60px #ff000044;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+        .login-subtitle {
+            color: #ff6b6b;
+            font-size: 1rem;
+            margin-bottom: 25px;
+            text-align: center;
+            text-shadow: 0 0 20px #ff000044;
+        }
+        .login-form {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .login-form .login-btn {
+            padding: 14px 20px;
+            border-radius: 60px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #fff;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .login-form .login-btn:hover { transform: scale(1.03); }
+        .login-form .login-btn:active { transform: scale(0.97); }
+        .login-form .login-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .login-btn-google {
+            background: #db4437;
+            border: 2px solid #ff6b6b;
+            box-shadow: 0 0 20px #db443766;
+        }
+        .login-btn-google:hover { background: #c0392b; }
+        .login-btn-guest {
+            background: #6c3483;
+            border: 2px solid #af7ac5;
+            box-shadow: 0 0 20px #6c348366;
+        }
+        .login-btn-guest:hover { background: #5b2d6e; }
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888;
+            font-size: 0.85rem;
+            width: 100%;
+            max-width: 320px;
+        }
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #555;
+        }
+        .login-error {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            text-align: center;
+            min-height: 25px;
+        }
+
+        /* ===== الشاشة الرئيسية ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #2b0f42;
+            padding: 6px 16px 6px 10px;
+            border-radius: 60px;
+            border: 1px solid #c78aff;
+            cursor: pointer;
+        }
+        .user-avatar-small {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b0000, #4a0a2e);
+            border: 2px solid #ffd700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            overflow: hidden;
+        }
+        .user-avatar-small img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+        .user-name { font-size: 0.9rem; font-weight: bold; color: #fff; }
+        .user-email-small { font-size: 0.7rem; opacity: 0.6; }
+        .coins-box {
+            background: #2b0f42;
+            padding: 8px 18px;
+            border-radius: 60px;
+            border: 1px solid #c78aff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 12px #a55ef0;
+        }
+        .coins-box i { color: #ffd966; }
+        .settings-btn {
+            background: #2b0f42;
+            border: none;
+            color: #fff;
+            font-size: 1.8rem;
+            padding: 6px 14px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #c78aff;
+            box-shadow: 0 0 8px #a55ef0;
+        }
+        .settings-btn:hover { transform: scale(1.05); background: #3d1a5e; }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 60px;
+            border: 1px solid #b77cf0;
+            background: #2b0f42;
+            color: #aaa;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            font-size: 0.85rem;
+            min-width: 60px;
+        }
+        .tab-btn.active {
+            background: #8b0000;
+            color: #ffd700;
+            border-color: #ffd700;
+            box-shadow: 0 0 20px #8b000088;
+        }
+        .tab-btn:hover:not(.active) { background: #3d1a5e; color: #fff; }
+        .tab-content { display: none; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
+        .tab-content.active { display: flex; }
+
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+        .vampire-intro {
+            font-size: 1.1rem;
+            color: #ff6b6b;
+            text-shadow: 0 0 20px #ff000088, 0 0 40px #ff000044;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: vampireText 2s ease-in-out infinite alternate;
+        }
+        @keyframes vampireText {
+            0% { opacity: 0.7; text-shadow: 0 0 10px #ff000066; }
+            100% { opacity: 1; text-shadow: 0 0 30px #ff0000aa, 0 0 60px #ff000044; }
+        }
+        .start-btn {
+            background: #8b0000;
+            border: none;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffd700;
+            box-shadow: 0 0 0 8px #8b000088, 0 12px 30px rgba(0,0,0,0.8), 0 0 60px #ff000044;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 2px;
+            border: 4px solid #ff0000;
+            text-shadow: 0 0 20px #ff0000;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .start-btn:hover { transform: scale(1.05); }
+        .start-btn:active { transform: scale(0.95); }
+
+        .game-status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+        .game-status-badge.active { background: #27ae60; color: #fff; border: 1px solid #2ecc71; }
+        .game-status-badge.inactive { background: #e74c3c; color: #fff; border: 1px solid #ff6b6b; }
+
+        .camera-box {
+            width: 100%;
+            background: #2b0f42;
+            border-radius: 40px;
+            padding: 16px;
+            border: 2px dashed #c78aff;
+            text-align: center;
+            box-shadow: 0 0 20px #8a4bd6;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .camera-box:hover { background: #3d1a5e; }
+        .camera-box i { font-size: 4.5rem; color: #f1c40f; margin-bottom: 6px; }
+        .camera-box p { font-size: 1.1rem; opacity: 0.9; }
+
+        .prediction-box {
+            background: #220d36;
+            width: 100%;
+            padding: 18px 14px;
+            border-radius: 60px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 500;
+            border: 1px solid #c78aff;
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 16px #4f1d79;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .ctrl-btn {
+            background: #2b0f42;
+            border: 1px solid #c78aff;
+            padding: 10px 18px;
+            border-radius: 60px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            flex: 1;
+            justify-content: center;
+            min-width: 100px;
+        }
+        .ctrl-btn:hover { background: #3d1a5e; transform: scale(1.03); }
+        .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .ctrl-btn-danger { border-color: #e74c3c; color: #e74c3c; }
+        .ctrl-btn-danger:hover { background: #e74c3c22; }
+
+        .friends-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .friends-list::-webkit-scrollbar { width: 4px; }
+        .friends-list::-webkit-scrollbar-track { background: #1f0933; border-radius: 10px; }
+        .friends-list::-webkit-scrollbar-thumb { background: #8b0000; border-radius: 10px; }
+        .friend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #1f0933;
+            padding: 10px 16px;
+            border-radius: 60px;
+            border: 1px solid #b07ce6;
+            transition: 0.3s;
+        }
+        .friend-item:hover { border-color: #ffd700; }
+        .friend-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b0000, #4a0a2e);
+            border: 2px solid #ffd700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .friend-info { flex: 1; }
+        .friend-name { font-weight: bold; font-size: 1rem; }
+        .friend-status { font-size: 0.75rem; opacity: 0.6; }
+        .friend-coins { color: #ffd700; font-weight: bold; font-size: 0.9rem; }
+        .friend-remove {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 4px 8px;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        .friend-remove:hover { background: #e74c3c22; transform: scale(1.2); }
+
+        .add-friend-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .add-friend-row input {
+            flex: 1;
+            background: #1f0933;
+            border: 1px solid #b07ce6;
+            padding: 10px 14px;
+            border-radius: 60px;
+            color: #fff;
+            font-size: 1rem;
+        }
+        .add-friend-row input::placeholder { color: #b288d6; }
+        .add-friend-row input:focus { outline: none; border-color: #ffd700; }
+        .add-friend-btn {
+            background: #27ae60;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #2ecc71;
+            white-space: nowrap;
+        }
+        .add-friend-btn:hover { background: #1e8449; transform: scale(1.03); }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .game-card {
+            background: #1f0933;
+            border-radius: 24px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #b07ce6;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .game-card:hover { transform: scale(1.03); border-color: #ffd700; box-shadow: 0 0 20px #8b000066; }
+        .game-card:active { transform: scale(0.97); }
+        .game-card.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+        .game-card i { font-size: 2.5rem; color: #f1c40f; margin-bottom: 6px; }
+        .game-card h4 { font-size: 0.9rem; margin-bottom: 4px; }
+        .game-card p { font-size: 0.7rem; opacity: 0.6; }
+        .game-reward { color: #ffd700; font-weight: bold; font-size: 0.8rem; margin-top: 4px; }
+
+        .game-controls {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .game-controls .ctrl-btn { flex: 1; min-width: 120px; }
+
+        .match-prediction-section, .qa-section {
+            width: 100%;
+            background: #250d3b;
+            border-radius: 28px;
+            padding: 16px;
+            border: 1px solid #b07ce6;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .match-input-row, .qa-input-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .match-input-row input, .qa-input-row input {
+            background: #1f0933;
+            border: 1px solid #b07ce6;
+            padding: 10px 14px;
+            border-radius: 60px;
+            flex: 1;
+            min-width: 150px;
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+        }
+        .match-input-row input::placeholder, .qa-input-row input::placeholder { color: #b288d6; }
+        .match-input-row input:focus, .qa-input-row input:focus { outline: none; border-color: #ffd700; }
+        .match-btn {
+            background: #8b0000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #ffd700;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #ff0000;
+            box-shadow: 0 0 12px #8b0000;
+        }
+        .match-btn:hover { transform: scale(1.04); background: #aa0000; }
+        .qa-btn {
+            background: #9b59b6;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #af7ac5;
+            box-shadow: 0 0 12px #9b59b6;
+        }
+        .qa-btn:hover { transform: scale(1.04); background: #8e44ad; }
+        .match-result-box, .qa-result-box {
+            background: #1f0933;
+            padding: 12px 16px;
+            border-radius: 60px;
+            text-align: center;
+            font-size: 1.1rem;
+            border: 1px solid #f1c40f;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f1c40f;
+        }
+        .qa-result-box { border-color: #af7ac5; color: #af7ac5; }
+
+        .wheel-container {
+            background: #1f0933;
+            border-radius: 60px;
+            padding: 12px 20px;
+            border: 1px solid #f1c40f;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .wheel-btn {
+            background: #e74c3c;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #ff6b6b;
+            box-shadow: 0 0 12px #e74c3c;
+        }
+        .wheel-btn:hover { transform: scale(1.05); background: #c0392b; }
+        .wheel-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .wheel-result { font-weight: bold; font-size: 1.1rem; color: #f1c40f; min-width: 80px; text-align: center; }
+
+        .shop-section {
+            margin-top: 8px;
+            background: #250d3b;
+            border-radius: 28px;
+            padding: 16px;
+            border: 1px solid #b07ce6;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+        .shop-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .shop-row input {
+            background: #1f0933;
+            border: 1px solid #b07ce6;
+            padding: 10px 14px;
+            border-radius: 60px;
+            width: 100px;
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+        }
+        .shop-row input:focus { outline: none; border-color: #ffd700; }
+        .shop-btn {
+            background: #f39c12;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #1f0933;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #f1c40f;
+            box-shadow: 0 0 12px #e67e22;
+        }
+        .shop-btn:hover { transform: scale(1.04); background: #f1c40f; }
+
+        .toast {
+            background: #1f0933;
+            padding: 12px 20px;
+            border-radius: 60px;
+            border: 1px solid #f1c40f;
+            font-weight: 500;
+            margin-top: 6px;
+            text-align: center;
+            color: #f1c40f;
+            width: 100%;
+        }
+        .sound-toggle {
+            background: #2b0f42;
+            border: 1px solid #c78aff;
+            padding: 8px 14px;
+            border-radius: 60px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1.2rem;
+        }
+        .sound-toggle:hover { background: #3d1a5e; }
+        .shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        .settings-modal.active { display: flex; }
+        .settings-card {
+            background: #2a0a3a;
+            padding: 30px 24px;
+            border-radius: 50px;
+            max-width: 360px;
+            width: 90%;
+            border: 2px solid #b77cf0;
+            box-shadow: 0 20px 40px black, 0 0 60px #8b000066;
+            color: #fff;
+        }
+        .settings-card h2 { text-align: center; margin-bottom: 24px; font-size: 2rem; border-bottom: 2px solid #b77cf0; padding-bottom: 8px; }
+        .settings-card h3 { color: #ffd700; font-size: 1.1rem; margin: 16px 0 8px 0; }
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+            font-size: 1.1rem;
+        }
+        .setting-item select, .setting-item input[type="color"] {
+            background: #1f0933;
+            color: #fff;
+            border: 1px solid #b77cf0;
+            padding: 8px 16px;
+            border-radius: 60px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .setting-item input[type="color"] { width: 60px; height: 45px; padding: 4px; border-radius: 30px; }
+        .settings-btn-new {
+            background: #2b0f42;
+            border: 1px solid #b77cf0;
+            padding: 10px 16px;
+            border-radius: 60px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        .settings-btn-new:hover { background: #3d1a5e; transform: scale(1.02); }
+        .settings-btn-new.danger { border-color: #e74c3c; color: #e74c3c; }
+        .settings-btn-new.danger:hover { background: #e74c3c22; }
+        .settings-btn-new.success { border-color: #2ecc71; color: #2ecc71; }
+        .settings-btn-new.success:hover { background: #2ecc7122; }
+        .settings-btn-new.warning { border-color: #f39c12; color: #f39c12; }
+        .settings-btn-new.warning:hover { background: #f39c1222; }
+        .settings-divider { height: 1px; background: #555; margin: 12px 0; }
+        .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .close-settings {
+            background: #8b0000;
+            border: none;
+            padding: 12px;
+            border-radius: 60px;
+            width: 100%;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #ffd700;
+            margin-top: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #ff0000;
+        }
+        .close-settings:hover { background: #aa0000; }
+
+        .game-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .game-modal.active { display: flex; }
+        .game-modal-content {
+            background: linear-gradient(145deg, #2a0a3a, #1a0520);
+            border-radius: 40px;
+            padding: 30px 24px;
+            max-width: 400px;
+            width: 90%;
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 60px #8b000066;
+            text-align: center;
+            color: #fff;
+        }
+        .game-modal-content h2 { font-size: 1.8rem; color: #ffd700; margin-bottom: 16px; text-shadow: 0 0 20px #ffd70044; }
+        .game-modal-content .game-icon { font-size: 4rem; display: block; margin-bottom: 12px; }
+        .game-modal-content p { font-size: 1.1rem; opacity: 0.8; margin-bottom: 16px; }
+        .game-modal-content .game-input {
+            background: #1f0933;
+            border: 2px solid #b07ce6;
+            padding: 14px 20px;
+            border-radius: 60px;
+            color: #fff;
+            font-size: 1.3rem;
+            text-align: center;
+            width: 80%;
+            margin: 10px auto;
+            display: block;
+        }
+        .game-modal-content .game-input:focus { outline: none; border-color: #ffd700; }
+        .game-modal-content .game-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+        .game-modal-content .game-btn {
+            padding: 12px 30px;
+            border-radius: 60px;
+            border: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .game-modal-content .game-btn-primary { background: #8b0000; color: #ffd700; border: 1px solid #ff0000; }
+        .game-modal-content .game-btn-primary:hover { background: #aa0000; transform: scale(1.05); }
+        .game-modal-content .game-btn-secondary { background: #2b0f42; color: #fff; border: 1px solid #c78aff; }
+        .game-modal-content .game-btn-secondary:hover { background: #3d1a5e; transform: scale(1.05); }
+        .game-modal-content .game-result {
+            font-size: 1.3rem;
+            margin: 16px 0;
+            padding: 12px;
+            border-radius: 60px;
+            background: #1f0933;
+            border: 1px solid #ffd700;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .game-modal-content .game-reward-display { color: #ffd700; font-size: 1.5rem; font-weight: bold; }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+            max-width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .memory-card {
+            aspect-ratio: 1;
+            background: #8b0000;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid #ffd70044;
+            min-height: 60px;
+        }
+        .memory-card:hover:not(.matched):not(.flipped) { transform: scale(1.05); border-color: #ffd700; }
+        .memory-card.flipped { background: #2b0f42; border-color: #ffd700; }
+        .memory-card.matched { background: #27ae60; border-color: #2ecc71; cursor: default; opacity: 0.6; }
+        .memory-card.hidden { background: #8b0000; color: transparent; }
+        .memory-card.hidden::before { content: '?'; color: #ffd70044; font-size: 2rem; }
+        .memory-card .card-emoji { display: none; }
+        .memory-card.flipped .card-emoji { display: block; }
+        .memory-card.flipped.hidden .card-emoji { display: block; }
+        .memory-card.matched .card-emoji { display: block; }
+        .memory-card .card-question { display: block; font-size: 2rem; color: #ffd70066; }
+        .memory-card.flipped .card-question { display: none; }
+        .memory-card.matched .card-question { display: none; }
+        .memory-moves { font-size: 1rem; opacity: 0.7; margin-bottom: 8px; }
+
+        @media (max-width: 450px) {
+            .app-container { padding: 16px 12px; }
+            .start-btn { width: 140px; height: 140px; font-size: 2rem; }
+            .ctrl-btn { min-width: 70px; font-size: 0.8rem; padding: 8px 10px; }
+            .games-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .game-card { padding: 12px; }
+            .game-card i { font-size: 1.8rem; }
+            .login-title { font-size: 2rem; }
+            .login-avatar { width: 80px; height: 80px; font-size: 2.8rem; }
+            .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+            .memory-card { font-size: 1.5rem; min-height: 50px; }
+            .settings-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="appContainer">
+        <!-- ===== شاشة تسجيل الدخول ===== -->
+        <div class="login-screen" id="loginScreen">
+            <div class="login-avatar">🧛</div>
+            <h1 class="login-title">بيلي</h1>
+            <p class="login-subtitle">🩸 مصاص الدماء الذي يرى مستقبلك في الدماء!</p>
+            
+            <div class="login-form">
+                <div class="login-error" id="loginError"></div>
+                <button class="login-btn login-btn-google" id="loginBtn">
+                    <i class="fab fa-google"></i> تسجيل الدخول بـ Google
+                </button>
+                <div class="login-divider">أو</div>
+                <button class="login-btn login-btn-guest" id="guestBtn">
+                    <i class="fas fa-user"></i> تسجيل دخول كضيف
+                </button>
+                <p style="color:#888; font-size:0.85rem; text-align:center; margin-top:8px;">
+                    🔒 آمن ومشفّر بواسطة Firebase
+                </p>
+            </div>
+        </div>
+
+        <!-- ===== الشاشة الرئيسية ===== -->
+        <div id="mainApp" style="display:none;">
+            <div class="header">
+                <div class="user-info" id="userInfo">
+                    <div class="user-avatar-small" id="userAvatarSmall">🧛</div>
+                    <div>
+                        <div class="user-name" id="userName">بيلي</div>
+                        <div class="user-email-small" id="userEmailDisplay">ضيف</div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <div class="coins-box">
+                        <i class="fas fa-coins"></i> <span id="coinBalance">20</span>
+                    </div>
+                    <button class="sound-toggle" id="soundToggle">
+                        <i class="fas fa-volume-up" id="soundIcon"></i>
+                    </button>
+                    <button class="settings-btn" id="openSettingsBtn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="tabHome">🏠 الرئيسية</button>
+                <button class="tab-btn" data-tab="tabFriends">👥 أصدقائي</button>
+                <button class="tab-btn" data-tab="tabGames">🎮 ألعاب</button>
+            </div>
+
+            <!-- ===== تبويب الرئيسية ===== -->
+            <div class="tab-content active" id="tabHome">
+                <div class="start-screen" id="startScreen">
+                    <div class="vampire-intro" id="vampireIntro">
+                        <i class="fas fa-fang" style="font-size:2rem;"></i><br>
+                        🧛 أنا بيلي مصاص الدماء... أرى مستقبلك في الدماء! 🩸<br>
+                        <span style="font-size:0.8rem; opacity:0.7;">اضغط START لتبدأ رحلتك مع الظلام...</span>
+                    </div>
+                    <button class="start-btn" id="startGameBtn">🩸 START</button>
+                    <span class="game-status-badge inactive" id="gameStatusBadge">⛔ الألعاب غير مفعلة</span>
+                    <p style="margin-top:10px; opacity:0.8; color:#ff6b6b; font-size:0.9rem;">
+                        <i class="fas fa-camera"></i> اضغط START للتنبؤ والألعاب
+                    </p>
+                </div>
+
+                <div class="game-screen" id="gameScreen" style="display:none; flex-direction:column; gap:14px; width:100%;">
+                    <div class="camera-box" id="cameraBox">
+                        <i class="fas fa-camera-retro"></i>
+                        <p>📸 اضغط للتصوير (تنبؤ)</p>
+                    </div>
+                    <div class="prediction-box" id="predictionText">😄 انتظر التصوير...</div>
+                    <div class="control-buttons">
+                        <button class="ctrl-btn" id="undoBtn" disabled><i class="fas fa-undo-alt"></i> رجوع</button>
+                        <button class="ctrl-btn" id="wheelBtn"><i class="fas fa-spinner"></i> عجلة الحظ (5$)</button>
+                    </div>
+                    <div class="wheel-container">
+                        <div class="wheel-info"><i class="fas fa-gem" style="color:#f1c40f;"></i> <span>عجلة الحظ</span></div>
+                        <div class="wheel-result" id="wheelResult">🎰</div>
+                    </div>
+                    <div class="match-prediction-section">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <span><i class="fas fa-futbol"></i> توقع المباريات</span>
+                            <span style="font-size:0.85rem; opacity:0.7;">💰 التكلفة: 3 عملات</span>
+                        </div>
+                        <div class="match-input-row">
+                            <input type="text" id="matchInput" placeholder="اكتب المباراة..." />
+                            <button class="match-btn" id="predictMatchBtn"><i class="fas fa-magic"></i> توقع</button>
+                        </div>
+                        <div class="match-result-box" id="matchResult">⚽ انتظر إدخال المباراة...</div>
+                    </div>
+                    <div class="qa-section">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <span><i class="fas fa-question-circle"></i> اسأل بيلي</span>
+                            <span style="font-size:0.85rem; opacity:0.7;">💰 التكلفة: 2 عملات</span>
+                        </div>
+                        <div class="qa-input-row">
+                            <input type="text" id="questionInput" placeholder="اسأل أي سؤال..." />
+                            <button class="qa-btn" id="askQuestionBtn"><i class="fas fa-crystal-ball"></i> اسأل</button>
+                        </div>
+                        <div class="qa-result-box" id="qaResult">🧛 انتظر سؤالك...</div>
+                    </div>
+                    <div class="shop-section">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <span><i class="fas fa-dollar-sign"></i> دولار: <span id="dollarBalance">100</span></span>
+                            <span><i class="fas fa-coins"></i> عملة: <span id="coinBalanceShop">20</span></span>
+                        </div>
+                        <div class="shop-row">
+                            <input type="number" id="coinAmountInput" placeholder="عدد العملات" min="1" value="1" />
+                            <button class="shop-btn" id="buyCoinsBtn"><i class="fas fa-cart-plus"></i> شراء</button>
+                        </div>
+                        <div style="font-size:0.9rem; opacity:0.7; text-align:center;">سعر العملة = 1 دولار</div>
+                    </div>
+                    <div class="toast" id="messageToast">🧛 أنا بيلي... مصاص الدماء!</div>
+                </div>
+            </div>
+
+            <!-- ===== تبويب الأصدقاء ===== -->
+            <div class="tab-content" id="tabFriends">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
+                    <span><i class="fas fa-users"></i> أصدقائي</span>
+                    <span style="font-size:0.8rem; opacity:0.6;" id="friendsCount">0 صديق</span>
+                </div>
+                <div class="friends-list" id="friendsList"></div>
+                <div class="add-friend-row">
+                    <input type="text" id="friendNameInput" placeholder="اكتب اسم الصديق..." />
+                    <button class="add-friend-btn" id="addFriendBtn"><i class="fas fa-user-plus"></i> إضافة</button>
+                </div>
+                <div style="font-size:0.75rem; opacity:0.5; text-align:center; margin-top:4px;">📌 يتم حفظ الأصدقاء في جهازك</div>
+            </div>
+
+            <!-- ===== تبويب الألعاب ===== -->
+            <div class="tab-content" id="tabGames">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
+                    <span><i class="fas fa-gamepad"></i> ألعاب لكسب العملات</span>
+                    <span style="font-size:0.8rem; opacity:0.6;" id="gameStatusText">🎯 اختر لعبة واربح!</span>
+                </div>
+                <div class="game-controls">
+                    <button class="ctrl-btn" id="startGamesBtn"><i class="fas fa-play"></i> بدء الألعاب</button>
+                    <button class="ctrl-btn ctrl-btn-danger" id="exitGamesBtn"><i class="fas fa-stop"></i> خروج من الألعاب</button>
+                </div>
+                <div class="games-grid" id="gamesGrid">
+                    <div class="game-card disabled" data-game="flip"><i class="fas fa-coins"></i><h4>قلب العملة</h4><p>خمن وجه العملة</p><div class="game-reward">💰 +5 عملات</div></div>
+                    <div class="game-card disabled" data-game="number"><i class="fas fa-dice"></i><h4>خمن الرقم</h4><p>خمن رقم 1-10</p><div class="game-reward">💰 +10 عملات</div></div>
+                    <div class="game-card disabled" data-game="memory"><i class="fas fa-brain"></i><h4>الذاكرة</h4><p>ابحث عن الزوج</p><div class="game-reward">💰 +15 عملات</div></div>
+                    <div class="game-card disabled" data-game="spin"><i class="fas fa-sync-alt"></i><h4>دوران الحظ</h4><p>دور واربح</p><div class="game-reward">💰 +3-20 عملات</div></div>
+                    <div class="game-card disabled" data-game="rock"><i class="fas fa-hand-rock"></i><h4>حجر ورقة مقص</h4><p>إلعب ضد بيلي</p><div class="game-reward">💰 +7 عملات</div></div>
+                    <div class="game-card disabled" data-game="quiz"><i class="fas fa-question-circle"></i><h4>سؤال عام</h4><p>جاوب على السؤال</p><div class="game-reward">💰 +8 عملات</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== نافذة اللعبة ===== -->
+    <div class="game-modal" id="gameModal">
+        <div class="game-modal-content" id="gameModalContent"></div>
+    </div>
+
+    <!-- ===== نافذة الإعدادات ===== -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-card">
+            <h2><i class="fas fa-sliders-h"></i> الإعدادات</h2>
+            <h3>🌍 اللغة</h3>
+            <div class="setting-item">
+                <span>اختر اللغة</span>
+                <select id="languageSelect">
+                    <option value="ar">العربية</option>
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                </select>
+            </div>
+            <h3>🎨 المظهر</h3>
+            <div class="setting-item">
+                <span>لون التطبيق</span>
+                <input type="color" id="appColorPicker" value="#7b2fbe" />
+            </div>
+            <div class="settings-divider"></div>
+            <h3>🔧 أدوات سريعة</h3>
+            <div class="settings-grid">
+                <button class="settings-btn-new success" id="resetCoinsBtn"><i class="fas fa-undo"></i> إعادة العملات</button>
+                <button class="settings-btn-new warning" id="addCoinsBtn"><i class="fas fa-plus-circle"></i> +50 عملة</button>
+                <button class="settings-btn-new" id="resetFriendsBtn"><i class="fas fa-user-slash"></i> مسح الأصدقاء</button>
+                <button class="settings-btn-new danger" id="resetAllBtn"><i class="fas fa-trash"></i> إعادة تعيين الكل</button>
+            </div>
+            <div class="settings-divider"></div>
+            <button class="settings-btn-new danger" id="logoutBtn" style="margin-top:8px;"><i class="fas fa-sign-out-alt"></i> تسجيل خروج</button>
+            <button class="close-settings" id="closeSettingsBtn" style="margin-top:12px;">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- ===== Firebase ===== -->
+    <script type="importmap">
+        {
+            "imports": {
+                "firebase/app": "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js",
+                "firebase/auth": "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        // =============================================
+        // 1. استيراد Firebase
+        // =============================================
+        import { initializeApp } from "firebase/app";
+        import { 
+            getAuth, 
+            GoogleAuthProvider, 
+            signInWithPopup, 
+            signOut,
+            onAuthStateChanged 
+        } from "firebase/auth";
+
+        // =============================================
+        // 2. إعداد Firebase
+        // =============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGLuOtuiSZs6j4l7hPDJkkY3wzFlhaGJ0",
+            authDomain: "fir-b67e7.firebaseapp.com",
+            projectId: "fir-b67e7",
+            storageBucket: "fir-b67e7.firebasestorage.app",
+            messagingSenderId: "697811588859",
+            appId: "1:697811588859:web:64690a47caac001580c25e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        // =============================================
+        // 3. المتغيرات العامة
+        // =============================================
+        let currentUser = null;
+        let coins = 20;
+        let dollars = 100;
+        let friends = [];
+        let isGameActive = false;
+        let isSoundOn = true;
+        let currentLang = 'ar';
+        let history = [];
+        let isGuest = false;
+
+        // عناصر DOM
+        const loginScreen = document.getElementById('loginScreen');
+        const mainApp = document.getElementById('mainApp');
+        const loginBtn = document.getElementById('loginBtn');
+        const guestBtn = document.getElementById('guestBtn');
+        const loginError = document.getElementById('loginError');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // =============================================
+        // 4. دوال النطق
+        // =============================================
+        function speakText(text, lang = 'ar') {
+            if (!isSoundOn) return;
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            const langMap = { 'ar': 'ar-SA', 'en': 'en-US', 'fr': 'fr-FR', 'es': 'es-ES' };
+            utterance.lang = langMap[lang] || 'ar-SA';
+            utterance.rate = 0.85;
+            utterance.pitch = 0.3;
+            utterance.volume = 1;
+            const voices = window.speechSynthesis.getVoices();
+            let selectedVoice = null;
+            for (const voice of voices) {
+                if (voice.lang.startsWith(langMap[lang]?.substring(0, 2) || 'ar')) {
+                    if (voice.name.toLowerCase().includes('male') || voice.name.toLowerCase().includes('deep')) {
+                        selectedVoice = voice;
+                        break;
+                    }
+                }
+            }
+            if (!selectedVoice) {
+                for (const voice of voices) {
+                    if (voice.lang.startsWith(langMap[lang]?.substring(0, 2) || 'ar')) {
+                        selectedVoice = voice;
+                        break;
+                    }
+                }
+            }
+            if (selectedVoice) utterance.voice = selectedVoice;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+        }
+
+        document.getElementById('soundToggle').addEventListener('click', function() {
+            isSoundOn = !isSoundOn;
+            document.getElementById('soundIcon').className = isSoundOn ? 'fas fa-volume-up' : 'fas fa-volume-mute';
+            if (isSoundOn) speakText('🧛 الصوت مفعل يا بشري!', 'ar');
+        });
+
+        // =============================================
+        // 5. الترجمات
+        // =============================================
+        const translations = {
+            ar: {
+                cameraHint: '📸 اضغط للتصوير (تنبؤ)',
+                defaultPrediction: '😄 انتظر التصوير...',
+                toastWelcome: '🧛 مرحباً! أنا بيلي مصاص الدماء... أرى مستقبلك في الدماء!',
+                notEnoughCoins: '⚠️ لا يوجد عملات! اشتري من المتجر يا بشري!',
+                buySuccess: '✅ تم الشراء!',
+                noDollars: '❌ رصيد دولار غير كافٍ!',
+                invalidAmount: '⚠️ أدخل عدداً صحيحاً موجباً.',
+                predictionPrefix: '🔮 تنبؤ: ',
+                noHistory: '⚠️ لا توجد خطوة للتراجع!',
+                undoSuccess: '↩️ تم التراجع!',
+                wheelCost: '⚠️ تحتاج 5 دولارات للعجلة!',
+                wheelWin: '🎉 ربحت ',
+                wheelLose: '😅 خسرت 5 دولارات',
+                wheelDollars: ' دولار',
+                matchPlaceholder: 'اكتب المباراة... (مثل: ريال مدريد vs برشلونة)',
+                matchDefault: '⚽ انتظر إدخال المباراة...',
+                matchCost: '⚠️ تحتاج 3 عملات للتوقع!',
+                matchSuccess: '🔮 توقع المباراة: ',
+                matchNoInput: '⚠️ اكتب اسم المباراة أولاً!',
+                questionPlaceholder: 'اسأل أي سؤال... (مثل: هل سأنجح في عملي؟)',
+                questionDefault: '🧛 انتظر سؤالك...',
+                questionCost: '⚠️ تحتاج 2 عملات للسؤال!',
+                questionNoInput: '⚠️ اكتب سؤالك أولاً!',
+                questionPrefix: '🧛 إجابة بيلي: ',
+                matchVoicePrefix: 'توقع المباراة هو: ',
+                questionVoicePrefix: 'إجابة سؤالك: ',
+                captureVoicePrefix: 'مستقبلك: ',
+                wheelWinVoice: 'لقد ربحت ',
+                wheelLoseVoice: 'خسرت 5 دولارات... حظ سيئ!',
+                buyVoice: 'تم شراء ',
+                buyVoiceEnd: ' عملة يا بشري!',
+                startVoice: 'أهلاً بك... أنا بيلي مصاص الدماء، مستعد لرؤية مستقبلك!',
+                vampireIntro: '🧛 أنا بيلي مصاص الدماء... أرى مستقبلك في الدماء! 🩸',
+                vampireSub: 'اضغط START لتبدأ رحلتك مع الظلام...',
+                gamesStarted: '✅ تم تفعيل الألعاب! العب الآن!',
+                gamesStopped: '⛔ تم إيقاف الألعاب!',
+                guestWelcome: '👋 مرحباً ضيف! أنت تلعب كزائر',
+                welcomeBack: '🧛 مرحباً بعودتك ',
+            },
+            en: {
+                cameraHint: '📸 Tap to capture (predict)',
+                defaultPrediction: '😄 Waiting for capture...',
+                toastWelcome: '🧛 Hello! I am Billy the vampire... I see your future in the blood!',
+                notEnoughCoins: '⚠️ No coins! Buy from shop!',
+                buySuccess: '✅ Purchase successful!',
+                noDollars: '❌ Not enough dollars!',
+                invalidAmount: '⚠️ Enter a positive integer.',
+                predictionPrefix: '🔮 Prediction: ',
+                noHistory: '⚠️ No step to undo!',
+                undoSuccess: '↩️ Undone!',
+                wheelCost: '⚠️ Need 5 dollars for wheel!',
+                wheelWin: '🎉 Won ',
+                wheelLose: '😅 Lost 5 dollars',
+                wheelDollars: ' dollars',
+                matchPlaceholder: 'Enter match... (e.g., Real Madrid vs Barcelona)',
+                matchDefault: '⚽ Waiting for match...',
+                matchCost: '⚠️ Need 3 coins to predict!',
+                matchSuccess: '🔮 Match prediction: ',
+                matchNoInput: '⚠️ Enter a match name first!',
+                questionPlaceholder: 'Ask anything... (e.g., Will I succeed?)',
+                questionDefault: '🧛 Waiting for your question...',
+                questionCost: '⚠️ Need 2 coins to ask!',
+                questionNoInput: '⚠️ Enter your question first!',
+                questionPrefix: '🧛 Billy\'s answer: ',
+                matchVoicePrefix: 'The match prediction is: ',
+                questionVoicePrefix: 'The answer to your question: ',
+                captureVoicePrefix: 'Your future: ',
+                wheelWinVoice: 'You won ',
+                wheelLoseVoice: 'Lost 5 dollars... bad luck!',
+                buyVoice: 'Purchased ',
+                buyVoiceEnd: ' coins!',
+                startVoice: 'Welcome... I am Billy the vampire, ready to see your future!',
+                vampireIntro: '🧛 I am Billy the vampire... I see your future in the blood! 🩸',
+                vampireSub: 'Press START to begin your journey with the darkness...',
+                gamesStarted: '✅ Games activated! Play now!',
+                gamesStopped: '⛔ Games stopped!',
+                guestWelcome: '👋 Welcome guest! You are playing as a visitor',
+                welcomeBack: '🧛 Welcome back ',
+            }
+        };
+
+        // =============================================
+        // 6. قوائم التنبؤات
+        // =============================================
+        const predictions = {
+            ar: ['🍕 ستأكل بيتزا اليوم!', '📱 ستهاتفك الجدة غداً', '🚗 ستصادف زحمة مرور', '🎁 ستحصل على مفاجأة سارة', '😴 ستنام باكراً الليلة', '💰 ستجد عملة نادرة', '🎂 ستحتفل قريباً', '📚 ستقرأ كتاباً ممتعاً', '🌧️ ستمطر في منطقتك', '👽 ستشاهد شيئاً غريباً', '🧠 ستتذكر حلماً قديماً', '🎵 ستسمع أغنية تعجبك', '📸 ستلتقط صورة رائعة', '🍔 ستأكل وجبة سريعة', '🎮 ستفوز في لعبة اليوم'],
+            en: ['🍕 You will eat pizza today!', '📱 Grandma will call you tomorrow', '🚗 You will encounter traffic jam', '🎁 You will get a nice surprise', '😴 You will sleep early tonight', '💰 You will find a rare coin', '🎂 You will celebrate soon', '📚 You will read an interesting book', '🌧️ It will rain in your area', '👽 You will see something strange', '🧠 You will remember an old dream', '🎵 You will hear a catchy song', '📸 You will take a great photo', '🍔 You will eat fast food', '🎮 You will win a game today']
+        };
+
+        const matchPredictions = {
+            ar: ['الفريق الأول يفوز 2-1', 'التعادل 1-1', 'الفريق الثاني يفوز 3-0', 'مباراة مثيرة تنتهي 2-2', 'هدف في الدقيقة الأخيرة، الفريق الأول يفوز 1-0', 'الفريق الثاني يفوز 2-0', 'التعادل السلبي 0-0', 'الفريق الأول يفوز 3-2', 'مباراة هجومية تنتهي 4-3 للفريق الأول', 'الفريق الثاني يفوز 2-1', 'الفريق الأول يفوز 1-0', 'التعادل 2-2', 'الفريق الثاني يفوز 3-1', 'الفريق الأول يفوز 4-0', 'مباراة متقاربة تنتهي 1-1'],
+            en: ['Team 1 wins 2-1', 'Draw 1-1', 'Team 2 wins 3-0', 'Exciting match ends 2-2', 'Last minute goal, Team 1 wins 1-0', 'Team 2 wins 2-0', 'Goalless draw 0-0', 'Team 1 wins 3-2', 'Attacking match ends 4-3 for Team 1', 'Team 2 wins 2-1', 'Team 1 wins 1-0', 'Draw 2-2', 'Team 2 wins 3-1', 'Team 1 wins 4-0', 'Close match ends 1-1']
+        };
+
+        const qaAnswers = {
+            ar: ['نعم يا بشري! أرى النجاح في دمائك! 🩸', 'لا، المستقبل مظلم لهذا الأمر... 🌑', 'ربما، إذا قدمت تضحية للظلام... 🧛', 'بالتأكيد! النجوم تتماشى معك! ✨', 'أشك في ذلك... لكن لا تفقد الأمل!', 'سيكون الأمر صعباً، لكنك قوي بما يكفي! 💪', 'انتظر... نعم! سوف يحدث قريباً! ⏳', 'الدماء تقول لا... للأسف! 😔', 'نعم! لكن عليك التحلي بالصبر! 🕯️', 'هذا سؤال خطير... الدماء تظهر إجابة غامضة... 🔮', 'أرى فرصة كبيرة للنجاح! 🎯', 'الأمور ستتغير للأفضل قريباً! 🌈', 'لا تتعجل، الصبر مفتاح النجاح! 🗝️', 'نعم! لكن احذر من الخيانة! 🗡️', 'الدماء لا تكذب... الإجابة نعم! ✅'],
+            en: ['Yes, mortal! I see success in your blood! 🩸', 'No, the future is dark for this... 🌑', 'Maybe, if you make a sacrifice to the darkness... 🧛', 'Definitely! The stars align for you! ✨', 'I doubt it... but don\'t lose hope!', 'It will be difficult, but you are strong enough! 💪', 'Wait... yes! It will happen soon! ⏳', 'The blood says no... unfortunately! 😔', 'Yes! But you need to be patient! 🕯️', 'That\'s a serious question... the blood shows a mysterious answer... 🔮', 'I see a great chance of success! 🎯', 'Things will change for the better soon! 🌈', 'Don\'t rush, patience is the key to success! 🗝️', 'Yes! But beware of betrayal! 🗡️', 'The blood doesn\'t lie... the answer is yes! ✅']
+        };
+
+        // =============================================
+        // 7. دوال مساعدة
+        // =============================================
+        function getTranslation(key) {
+            return (translations[currentLang] || translations.ar)[key] || key;
+        }
+        function getRandomPrediction() {
+            const list = predictions[currentLang] || predictions.ar;
+            return list[Math.floor(Math.random() * list.length)];
+        }
+        function getRandomMatchPrediction() {
+            const list = matchPredictions[currentLang] || matchPredictions.ar;
+            return list[Math.floor(Math.random() * list.length)];
+        }
+        function getRandomAnswer() {
+            const list = qaAnswers[currentLang] || qaAnswers.ar;
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function showMessage(msg, isGood = true) {
+            const toast = document.getElementById('messageToast');
+            if (toast) {
+                toast.textContent = msg;
+                toast.style.color = isGood ? '#f1c40f' : '#e74c3c';
+                setTimeout(() => { toast.style.color = '#f1c40f'; }, 3500);
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('coinBalance').textContent = coins;
+            document.getElementById('coinBalanceShop').textContent = coins;
+            document.getElementById('dollarBalance').textContent = dollars;
+            document.getElementById('undoBtn').disabled = history.length === 0;
+            updateFriendsCount();
+            if (!isGuest && currentUser) {
+                const data = { email: currentUser.email, name: currentUser.name, coins, dollars, friends };
+                localStorage.setItem('billy_data_' + currentUser.uid, JSON.stringify(data));
+            } else if (isGuest) {
+                localStorage.setItem('billy_guest_data', JSON.stringify({ coins, dollars, friends }));
+            }
+        }
+
+        function updateFriendsCount() {
+            document.getElementById('friendsCount').textContent = friends.length + ' صديق';
+        }
+
+        function updateGamesStatus(active) {
+            const cards = document.querySelectorAll('.game-card');
+            const badge = document.getElementById('gameStatusBadge');
+            const statusText = document.getElementById('gameStatusText');
+            cards.forEach(card => {
+                if (active) card.classList.remove('disabled');
+                else card.classList.add('disabled');
+            });
+            if (active) {
+                badge.className = 'game-status-badge active';
+                badge.textContent = '✅ الألعاب مفعلة';
+                statusText.textContent = '🎮 الألعاب مفعلة! اختر لعبة واربح!';
+            } else {
+                badge.className = 'game-status-badge inactive';
+                badge.textContent = '⛔ الألعاب غير مفعلة';
+                statusText.textContent = '⛔ الألعاب متوقفة. اضغط "بدء الألعاب"';
+            }
+        }
+
+        function showMainApp(user) {
+            loginScreen.style.display = 'none';
+            mainApp.style.display = 'block';
+            document.getElementById('userName').textContent = user.displayName || user.name || 'مستخدم';
+            document.getElementById('userEmailDisplay').textContent = isGuest ? '👤 ضيف' : (user.email || '');
+            if (user.photoURL && !isGuest) {
+                document.getElementById('userAvatarSmall').innerHTML = `<img src="${user.photoURL}" alt="صورة" />`;
+            } else {
+                document.getElementById('userAvatarSmall').textContent = '🧛';
+            }
+            updateUI();
+            renderFriends();
+            updateFriendsCount();
+            updateGamesStatus(false);
+        }
+
+        // =============================================
+        // 8. قائمة الأصدقاء
+        // =============================================
+        function renderFriends() {
+            const list = document.getElementById('friendsList');
+            if (friends.length === 0) {
+                list.innerHTML = `<div style="text-align:center; padding:20px; opacity:0.5;"><i class="fas fa-user-plus" style="font-size:2rem; display:block; margin-bottom:8px;"></i>لا يوجد أصدقاء بعد... أضف أصدقاءك!</div>`;
+                return;
+            }
+            list.innerHTML = friends.map((f, index) => `
+                <div class="friend-item">
+                    <div class="friend-avatar">${f.avatar || '🧛'}</div>
+                    <div class="friend-info">
+                        <div class="friend-name">${f.name}</div>
+                        <div class="friend-status">🩸 صديق بيلي</div>
+                    </div>
+                    <div class="friend-coins"><i class="fas fa-coins"></i> ${f.coins || 0}</div>
+                    <button class="friend-remove" onclick="window.removeFriend(${index})"><i class="fas fa-times"></i></button>
+                </div>
+            `).join('');
+        }
+
+        window.removeFriend = function(index) {
+            if (confirm(`⚠️ هل أنت متأكد من حذف ${friends[index].name}؟`)) {
+                friends.splice(index, 1);
+                renderFriends();
+                updateFriendsCount();
+                updateUI();
+                showMessage('✅ تم حذف الصديق!', true);
+            }
+        };
+
+        document.getElementById('addFriendBtn').addEventListener('click', function() {
+            const input = document.getElementById('friendNameInput');
+            const name = input.value.trim();
+            if (!name) { showMessage('⚠️ اكتب اسم الصديق أولاً!', false); return; }
+            if (friends.some(f => f.name.toLowerCase() === name.toLowerCase())) { showMessage('⚠️ هذا الصديق موجود!', false); return; }
+            const avatars = ['👨', '👩', '👨‍🦰', '👩‍🦰', '👨‍🦱', '👩‍🦱', '🧛', '🧛‍♀️', '👤'];
+            const avatar = avatars[Math.floor(Math.random() * avatars.length)];
+            friends.push({ name, avatar, coins: Math.floor(Math.random() * 50) + 10 });
+            renderFriends();
+            updateFriendsCount();
+            input.value = '';
+            updateUI();
+            showMessage(`✅ تم إضافة ${name} إلى قائمة الأصدقاء!`, true);
+            speakText(`تم إضافة ${name} إلى قائمة الأصدقاء`, currentLang);
+        });
+        document.getElementById('friendNameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') document.getElementById('addFriendBtn').click();
+        });
+
+        // =============================================
+        // 9. الألعاب
+        // =============================================
+        const gameModal = document.getElementById('gameModal');
+        const gameModalContent = document.getElementById('gameModalContent');
+        let memoryGameState = null;
+
+        function openGameModal(html) {
+            gameModalContent.innerHTML = html;
+            gameModal.classList.add('active');
+        }
+        function closeGameModal() {
+            gameModal.classList.remove('active');
+            if (memoryGameState) memoryGameState = null;
+        }
+        gameModal.addEventListener('click', function(e) { if (e.target === this) closeGameModal(); });
+
+        document.getElementById('startGamesBtn').addEventListener('click', function() {
+            if (!isGameActive) { showMessage('⚠️ اضغط START أولاً!', false); return; }
+            updateGamesStatus(true);
+            showMessage(getTranslation('gamesStarted'), true);
+            speakText('تم تفعيل الألعاب!', currentLang);
+        });
+
+        document.getElementById('exitGamesBtn').addEventListener('click', function() {
+            updateGamesStatus(false);
+            showMessage(getTranslation('gamesStopped'), false);
+            speakText('تم إيقاف الألعاب', currentLang);
+            closeGameModal();
+        });
+
+        function playGame(gameType) {
+            if (!isGameActive) { showMessage('⚠️ اضغط START أولاً!', false); return; }
+            const isGamesActive = !document.querySelector('.game-card.disabled');
+            if (!isGamesActive) { showMessage('⚠️ الألعاب متوقفة! اضغط "بدء الألعاب"', false); return; }
+            switch(gameType) {
+                case 'flip': playFlipGame(); break;
+                case 'number': playNumberGame(); break;
+                case 'memory': playMemoryGame(); break;
+                case 'spin': playSpinGame(); break;
+                case 'rock': playRockGame(); break;
+                case 'quiz': playQuizGame(); break;
+                default: showMessage('⚠️ لعبة غير معروفة!', false);
+            }
+        }
+
+        // ===== 1. قلب العملة =====
+        function playFlipGame() {
+            openGameModal(`
+                <span class="game-icon">🪙</span>
+                <h2>قلب العملة</h2>
+                <p>خمن يا بشري... وجه أم كتابة؟ 🧛</p>
+                <div class="game-buttons">
+                    <button class="game-btn game-btn-primary" onclick="window.flipChoice('face')">👤 وجه</button>
+                    <button class="game-btn game-btn-secondary" onclick="window.flipChoice('tail')">📄 كتابة</button>
+                </div>
+                <button class="game-btn game-btn-secondary" style="margin-top:10px; width:100%;" onclick="closeGameModal()">إلغاء</button>
+            `);
+        }
+        window.flipChoice = function(choice) {
+            const result = Math.random() < 0.5 ? 'face' : 'tail';
+            const resultText = result === 'face' ? 'وجه' : 'كتابة';
+            const win = choice === result;
+            const reward = win ? 5 : 0;
+            if (win) { coins += reward; showMessage(`🎉 صحيح! النتيجة كانت ${resultText}. ربحت ${reward} عملات!`, true); speakText(`ربحت ${reward} عملات!`, currentLang); }
+            else { showMessage(`😅 خطأ! النتيجة كانت ${resultText}. حاول مرة أخرى!`, false); speakText('حظ سيئ! حاول مرة أخرى.', currentLang); }
+            updateUI(); closeGameModal();
+        };
+
+        // ===== 2. خمن الرقم =====
+        function playNumberGame() {
+            const target = Math.floor(Math.random() * 10) + 1;
+            openGameModal(`
+                <span class="game-icon">🎯</span>
+                <h2>خمن الرقم</h2>
+                <p>خمن رقم بين 1 و 10 يا بشري! 🧛</p>
+                <input type="number" class="game-input" id="numberGuess" min="1" max="10" placeholder="1-10" />
+                <div class="game-buttons">
+                    <button class="game-btn game-btn-primary" onclick="window.numberGuess(${target})">خمن!</button>
+                    <button class="game-btn game-btn-secondary" onclick="closeGameModal()">إلغاء</button>
+                </div>
+            `);
+            setTimeout(() => { const input = document.getElementById('numberGuess'); if (input) input.focus(); }, 100);
+            document.getElementById('numberGuess').addEventListener('keypress', function(e) { if (e.key === 'Enter') window.numberGuess(target); });
+        }
+        window.numberGuess = function(target) {
+            const input = document.getElementById('numberGuess');
+            const userNum = parseInt(input.value);
+            if (isNaN(userNum) || userNum < 1 || userNum > 10) { showMessage('⚠️ أدخل رقم صحيح بين 1 و 10!', false); return; }
+            let reward = 0, message = '';
+            if (userNum === target) { reward = 10; message = `🎉 رائع! الرقم كان ${target}. ربحت ${reward} عملات!`; }
+            else if (Math.abs(userNum - target) <= 2) { reward = 3; message = `😊 قريب! الرقم كان ${target}. ربحت ${reward} عملات!`; }
+            else { message = `😅 للأسف! الرقم كان ${target}. حاول مرة أخرى!`; }
+            if (reward > 0) { coins += reward; showMessage(message, true); speakText(`ربحت ${reward} عملات!`, currentLang); }
+            else { showMessage(message, false); speakText('حظ سيئ! حاول مرة أخرى.', currentLang); }
+            updateUI(); closeGameModal();
+        };
+
+        // ===== 3. الذاكرة =====
+        function playMemoryGame() {
+            const emojis = ['🍕', '🍔', '🍟', '🌮', '🍣', '🍰'];
+            const cards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+            memoryGameState = { cards, flipped: [], matched: [], moves: 0, lockBoard: false, startTime: Date.now() };
+            let cardsHTML = cards.map((emoji, index) => `
+                <div class="memory-card hidden" data-index="${index}" data-emoji="${emoji}" onclick="window.memoryClick(${index})">
+                    <span class="card-question">❓</span>
+                    <span class="card-emoji">${emoji}</span>
+                </div>
+            `).join('');
+            openGameModal(`
+                <span class="game-icon">🧠</span>
+                <h2>لعبة الذاكرة</h2>
+                <p>ابحث عن الأزواج المتطابقة يا بشري! 🧛</p>
+                <div class="memory-moves">الحركات: <span id="memoryMoves">0</span></div>
+                <div class="memory-grid" id="memoryGrid">${cardsHTML}</div>
+                <div class="game-buttons" style="margin-top:8px;"><button class="game-btn game-btn-secondary" onclick="closeGameModal()">إلغاء</button></div>
+            `);
+        }
+        window.memoryClick = function(index) {
+            const state = memoryGameState;
+            if (!state) return;
+            const cardElement = document.querySelector(`.memory-card[data-index="${index}"]`);
+            if (!cardElement) return;
+            if (state.lockBoard || state.flipped.includes(index) || state.matched.includes(index)) return;
+            cardElement.classList.remove('hidden');
+            cardElement.classList.add('flipped');
+            state.flipped.push(index);
+            state.moves++;
+            document.getElementById('memoryMoves').textContent = state.moves;
+            if (state.flipped.length === 2) {
+                state.lockBoard = true;
+                const [i1, i2] = state.flipped;
+                const card1 = document.querySelector(`.memory-card[data-index="${i1}"]`);
+                const card2 = document.querySelector(`.memory-card[data-index="${i2}"]`);
+                if (state.cards[i1] === state.cards[i2]) {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    state.matched.push(i1, i2);
+                    state.flipped = [];
+                    state.lockBoard = false;
+                    if (state.matched.length === state.cards.length) {
+                        const time = Math.floor((Date.now() - state.startTime) / 1000);
+                        const reward = 15;
+                        coins += reward;
+                        showMessage(`🎉 رائع! وجدت جميع الأزواج في ${time} ثانية! ربحت ${reward} عملات!`, true);
+                        speakText(`ربحت ${reward} عملات!`, currentLang);
+                        updateUI();
+                        setTimeout(() => closeGameModal(), 2000);
+                    }
+                } else {
+                    setTimeout(() => {
+                        card1.classList.add('hidden');
+                        card1.classList.remove('flipped');
+                        card2.classList.add('hidden');
+                        card2.classList.remove('flipped');
+                        state.flipped = [];
+                        state.lockBoard = false;
+                    }, 800);
+                }
+            } else {
+                state.lockBoard = false;
+            }
+        };
+
+        // ===== 4. دوران الحظ =====
+        function playSpinGame() {
+            const reward = Math.floor(Math.random() * 18) + 3;
+            coins += reward;
+            updateUI();
+            openGameModal(`
+                <span class="game-icon">🎡</span>
+                <h2>دوران الحظ</h2>
+                <div style="font-size:4rem; animation: pulse 1s ease-in-out infinite;">🎰</div>
+                <div class="game-result">🎉 ربحت <span class="game-reward-display">${reward}</span> عملات!</div>
+                <p>حظ سعيد يا بشري! 🧛</p>
+                <button class="game-btn game-btn-primary" onclick="closeGameModal()" style="width:100%;">رائع!</button>
+            `);
+            showMessage(`🎡 دوران الحظ... ربحت ${reward} عملات!`, true);
+            speakText(`ربحت ${reward} عملات!`, currentLang);
+        }
+
+        // ===== 5. حجر ورقة مقص =====
+        function playRockGame() {
+            const choices = ['حجر', 'ورقة', 'مقص'];
+            const emojis = ['🪨', '📄', '✂️'];
+            openGameModal(`
+                <span class="game-icon">🪨</span>
+                <h2>حجر ورقة مقص</h2>
+                <p>إلعب ضد بيلي! 🧛</p>
+                <div class="game-buttons">
+                    <button class="game-btn game-btn-primary" onclick="window.rockChoice('حجر')">🪨 حجر</button>
+                    <button class="game-btn game-btn-secondary" onclick="window.rockChoice('ورقة')">📄 ورقة</button>
+                    <button class="game-btn game-btn-primary" onclick="window.rockChoice('مقص')">✂️ مقص</button>
+                </div>
+                <button class="game-btn game-btn-secondary" style="margin-top:10px; width:100%;" onclick="closeGameModal()">إلغاء</button>
+            `);
+            window.rockChoice = function(userChoice) {
+                const billyChoice = choices[Math.floor(Math.random() * 3)];
+                const billyEmoji = emojis[choices.indexOf(billyChoice)];
+                let result = '', reward = 0;
+                if (userChoice === billyChoice) { result = 'تعادل! 🤝'; reward = 2; }
+                else if ((userChoice === 'حجر' && billyChoice === 'مقص') || (userChoice === 'ورقة' && billyChoice === 'حجر') || (userChoice === 'مقص' && billyChoice === 'ورقة')) { result = 'فزت! 🎉'; reward = 7; }
+                else { result = 'خسرت! 😅'; reward = 0; }
+                if (reward > 0) { coins += reward; showMessage(`🎮 ${result} بيلي اختار ${billyEmoji}. ربحت ${reward} عملات!`, true); speakText(`ربحت ${reward} عملات!`, currentLang); }
+                else if (reward === 2) { showMessage(`🤝 ${result} بيلي اختار ${billyEmoji}. ربحت ${reward} عملات!`, true); }
+                else { showMessage(`😅 ${result} بيلي اختار ${billyEmoji}. حاول مرة أخرى!`, false); speakText('حظ سيئ! حاول مرة أخرى.', currentLang); }
+                updateUI(); closeGameModal();
+            };
+        }
+
+        // ===== 6. سؤال عام =====
+        function playQuizGame() {
+            const questions = [
+                { q: 'ما هو عاصمة مصر؟', a: 'القاهرة' },
+                { q: 'كم عدد الكواكب في المجموعة الشمسية؟', a: '8' },
+                { q: 'ما هو أكبر محيط في العالم؟', a: 'المحيط الهادئ' },
+                { q: 'من هو مؤسس شركة مايكروسوفت؟', a: 'بيل غيتس' },
+                { q: 'ما هي العملة الرسمية للسعودية؟', a: 'ريال' },
+                { q: 'كم عدد أيام السنة الميلادية؟', a: '365' },
+                { q: 'ما هو لون دماء الأخطبوط؟', a: 'أزرق' },
+                { q: 'من هو النبي الذي ابتلعه الحوت؟', a: 'يونس' }
+            ];
+            const q = questions[Math.floor(Math.random() * questions.length)];
+            openGameModal(`
+                <span class="game-icon">❓</span>
+                <h2>سؤال عام</h2>
+                <p style="font-size:1.2rem; font-weight:bold; color:#ffd700;">${q.q}</p>
+                <input type="text" class="game-input" id="quizAnswer" placeholder="اكتب إجابتك..." />
+                <div class="game-buttons">
+                    <button class="game-btn game-btn-primary" onclick="window.quizAnswer('${q.a}')">أجب!</button>
+                    <button class="game-btn game-btn-secondary" onclick="closeGameModal()">إلغاء</button>
+                </div>
+            `);
+            setTimeout(() => { const input = document.getElementById('quizAnswer'); if (input) input.focus(); }, 100);
+            document.getElementById('quizAnswer').addEventListener('keypress', function(e) { if (e.key === 'Enter') window.quizAnswer(q.a); });
+            window.quizAnswer = function(correctAnswer) {
+                const input = document.getElementById('quizAnswer');
+                const userAnswer = input.value.trim();
+                if (!userAnswer) { showMessage('⚠️ اكتب إجابة أولاً!', false); return; }
+                const reward = userAnswer.toLowerCase() === correctAnswer.toLowerCase() ? 8 : 0;
+                if (reward > 0) { coins += reward; showMessage(`🎉 إجابة صحيحة! الإجابة هي ${correctAnswer}. ربحت ${reward} عملات!`, true); speakText(`ربحت ${reward} عملات!`, currentLang); }
+                else { showMessage(`😅 إجابة خاطئة! الإجابة الصحيحة هي ${correctAnswer}. حاول مرة أخرى!`, false); speakText('حظ سيئ! حاول مرة أخرى.', currentLang); }
+                updateUI(); closeGameModal();
+            };
+        }
+
+        // =============================================
+        // 10. ربط الألعاب
+        // =============================================
+        document.querySelectorAll('.game-card').forEach(card => {
+            card.addEventListener('click', function() { playGame(this.dataset.game); });
+        });
+
+        // =============================================
+        // 11. باقي الوظائف
+        // =============================================
+        document.getElementById('cameraBox').addEventListener('click', function() {
+            if (!isGameActive) { showMessage('⚠️ اضغط START أولاً!', false); return; }
+            if (coins <= 0) { showMessage(getTranslation('notEnoughCoins'), false); return; }
+            history.push({ type: 'capture', coinsBefore: coins, dollarsBefore: dollars, prediction: document.getElementById('predictionText').textContent });
+            coins--; dollars++;
+            const pred = getRandomPrediction();
+            document.getElementById('predictionText').textContent = getTranslation('predictionPrefix') + pred;
+            speakText(getTranslation('captureVoicePrefix') + pred, currentLang);
+            updateUI();
+            showMessage(`✅ تم التنبؤ! (تبقى ${coins} عملة) 💰 +1 دولار`, true);
+            document.getElementById('predictionText').classList.add('shake');
+            setTimeout(() => document.getElementById('predictionText').classList.remove('shake'), 500);
+        });
+
+        document.getElementById('undoBtn').addEventListener('click', function() {
+            if (history.length === 0) { showMessage(getTranslation('noHistory'), false); return; }
+            const last = history.pop();
+            coins = last.coinsBefore; dollars = last.dollarsBefore;
+            document.getElementById('predictionText').textContent = last.prediction || getTranslation('defaultPrediction');
+            updateUI(); showMessage(getTranslation('undoSuccess'), true);
+        });
+
+        document.getElementById('wheelBtn').addEventListener('click', function() {
+            if (!isGameActive) { showMessage('⚠️ اضغط START أولاً!', false); return; }
+            if (dollars < 5) { showMessage(getTranslation('wheelCost'), false); return; }
+            dollars -= 5;
+            const win = Math.random() < 0.5;
+            let amount = 0, resultText = '';
+            if (win) { amount = Math.floor(Math.random() * 14) + 2; dollars += amount; resultText = `🎉 +${amount} $`; showMessage(getTranslation('wheelWin') + amount + getTranslation('wheelDollars'), true); speakText(getTranslation('wheelWinVoice') + amount + getTranslation('wheelDollars'), currentLang); }
+            else { resultText = '😅 -5 $'; showMessage(getTranslation('wheelLose'), false); speakText(getTranslation('wheelLoseVoice'), currentLang); }
+            document.getElementById('wheelResult').textContent = resultText;
+            updateUI();
+            setTimeout(() => { document.getElementById('wheelResult').textContent = '🎰'; }, 3000);
+        });
+
+        document.getElementById('predictMatchBtn').addEventListener('click', function() {
+            if (!isGameActive) { showMessage('⚠️ اضغط START أولاً!', false); return; }
+            const matchName = document.getElementById('matchInput').value.trim();
+            if (!matchName) { showMessage(getTranslation('matchNoInput'), false); return; }
+            if (coins < 3) { showMessage(getTranslation('matchCost'), false); return; }
+            coins -= 3;
+            const pred = getRandomMatchPrediction();
+            document.getElementById('matchResult').textContent = `⚽ ${matchName} → ${getTranslation('matchSuccess')}${pred}`;
+            speakText(getTranslation('matchVoicePrefix') + pred, currentLang);
+            updateUI();
+            showMessage(`✅ تم توقع المباراة! (تبقى ${coins} عملة)`, true);
+            document.getElementById('matchResult').classList.add('shake');
+            setTimeout(() => document.getElementById('matchResult').classList.remove('shake'), 500);
+        });
+        document.getElementById('matchInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') document.getElementById('predictMatchBtn').click(); });
+
+        document.getElementById('askQuestionBtn').addEventListener('click', function() {
+            if (!isGameActive) { showMessage('⚠️ اضغط START أولاً!', false); return; }
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) { showMessage(getTranslation('questionNoInput'), false); return; }
+            if (coins < 2) { showMessage(getTranslation('questionCost'), false); return; }
+            coins -= 2;
+            const answer = getRandomAnswer();
+            document.getElementById('qaResult').textContent = getTranslation('questionPrefix') + answer;
+            speakText(getTranslation('questionVoicePrefix') + answer, currentLang);
+            updateUI();
+            showMessage(`✅ تم الإجابة! (تبقى ${coins} عملة)`, true);
+            document.getElementById('qaResult').classList.add('shake');
+            setTimeout(() => document.getElementById('qaResult').classList.remove('shake'), 500);
+        });
+        document.getElementById('questionInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') document.getElementById('askQuestionBtn').click(); });
+
+        document.getElementById('buyCoinsBtn').addEventListener('click', function() {
+            let amount = parseInt(document.getElementById('coinAmountInput').value);
+            if (isNaN(amount) || amount <= 0) { showMessage(getTranslation('invalidAmount'), false); return; }
+            if (dollars < amount) { showMessage(getTranslation('noDollars'), false); return; }
+            dollars -= amount; coins += amount;
+            updateUI();
+            showMessage(`${getTranslation('buySuccess')} (+${amount} عملة)`, true);
+            speakText(getTranslation('buyVoice') + amount + getTranslation('buyVoiceEnd'), currentLang);
+            document.getElementById('coinAmountInput').value = 1;
+        });
+        document.getElementById('coinAmountInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') document.getElementById('buyCoinsBtn').click(); });
+
+        // =============================================
+        // 12. START
+        // =============================================
+        document.getElementById('startGameBtn').addEventListener('click', function() {
+            if (coins <= 0) { showMessage(getTranslation('notEnoughCoins'), false); return; }
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'flex';
+            isGameActive = true;
+            document.getElementById('predictionText').textContent = getTranslation('defaultPrediction');
+            document.getElementById('matchResult').textContent = getTranslation('matchDefault');
+            document.getElementById('qaResult').textContent = getTranslation('questionDefault');
+            updateGamesStatus(true);
+            showMessage(getTranslation('toastWelcome'), true);
+            updateUI();
+            setTimeout(() => { speakText(getTranslation('startVoice'), currentLang); }, 500);
+        });
+
+        // =============================================
+        // 13. التبويبات
+        // =============================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+
+        // =============================================
+        // 14. الإعدادات
+        // =============================================
+        document.getElementById('openSettingsBtn').addEventListener('click', function() {
+            document.getElementById('settingsModal').classList.add('active');
+            document.getElementById('languageSelect').value = currentLang;
+            document.getElementById('appColorPicker').value = document.getElementById('appContainer').style.backgroundColor || '#7b2fbe';
+        });
+
+        document.getElementById('closeSettingsBtn').addEventListener('click', function() {
+            document.getElementById('settingsModal').classList.remove('active');
+            const lang = document.getElementById('languageSelect').value;
+            currentLang = lang;
+            applyLanguage(lang);
+            const color = document.getElementById('appColorPicker').value;
+            document.getElementById('appContainer').style.background = `linear-gradient(145deg, ${color}, #4a0a2e)`;
+            document.getElementById('appContainer').style.borderColor = color;
+        });
+
+        document.getElementById('settingsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                document.getElementById('settingsModal').classList.remove('active');
+                const lang = document.getElementById('languageSelect').value;
+                currentLang = lang;
+                applyLanguage(lang);
+                const color = document.getElementById('appColorPicker').value;
+                document.getElementById('appContainer').style.background = `linear-gradient(145deg, ${color}, #4a0a2e)`;
+                document.getElementById('appContainer').style.borderColor = color;
+            }
+        });
+
+        document.getElementById('resetCoinsBtn').addEventListener('click', function() {
+            if (confirm('⚠️ هل أنت متأكد من إعادة ضبط العملات إلى 20؟')) { coins = 20; updateUI(); showMessage('✅ تم إعادة ضبط العملات إلى 20', true); }
+        });
+        document.getElementById('addCoinsBtn').addEventListener('click', function() {
+            coins += 50; updateUI(); showMessage(`✅ تم إضافة 50 عملة! (${coins})`, true); speakText('تم إضافة 50 عملة!', currentLang);
+        });
+        document.getElementById('resetFriendsBtn').addEventListener('click', function() {
+            if (confirm('⚠️ هل أنت متأكد من حذف جميع الأصدقاء؟')) { friends = []; renderFriends(); updateFriendsCount(); updateUI(); showMessage('✅ تم حذف جميع الأصدقاء', true); }
+        });
+        document.getElementById('resetAllBtn').addEventListener('click', function() {
+            if (confirm('⚠️ هل أنت متأكد من إعادة تعيين كل شيء؟')) { coins = 20; dollars = 100; friends = []; history = []; renderFriends(); updateFriendsCount(); updateUI(); showMessage('✅ تم إعادة تعيين كل شيء!', true); speakText('تم إعادة تعيين كل شيء!', currentLang); }
+        });
+
+        // =============================================
+        // 15. Firebase - تسجيل الدخول
+        // =============================================
+        
+        // تسجيل الدخول بـ Google
+        loginBtn.addEventListener('click', async function() {
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحميل...';
+            loginError.textContent = '';
+            try {
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                isGuest = false;
+                const savedData = localStorage.getItem('billy_data_' + user.uid);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    coins = data.coins || 20; dollars = data.dollars || 100; friends = data.friends || [];
+                } else {
+                    friends = [{ name: 'سارة', avatar: '👩', coins: 45 }, { name: 'أحمد', avatar: '👨', coins: 32 }, { name: 'ليلى', avatar: '👩‍🦰', coins: 28 }];
+                    coins = 20; dollars = 100;
+                }
+                currentUser = { uid: user.uid, name: user.displayName || 'مستخدم', email: user.email || '', photoURL: user.photoURL || '' };
+                showMainApp(currentUser);
+                showMessage(`🧛 مرحباً ${user.displayName || 'مستخدم'}!`, true);
+                speakText(`مرحباً ${user.displayName || 'مستخدم'}، أنا بيلي!`, 'ar');
+            } catch (error) {
+                console.error('❌ خطأ:', error);
+                loginError.textContent = '❌ فشل تسجيل الدخول: ' + error.message;
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fab fa-google"></i> تسجيل الدخول بـ Google';
+            }
+        });
+
+        // ===== تسجيل دخول كضيف (معدل - يعمل 100%) =====
+        guestBtn.addEventListener('click', function() {
+            // تعطيل الزر مؤقتاً
+            guestBtn.disabled = true;
+            guestBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري...';
+            
+            // تأخير بسيط عشان تظهر الرسالة
+            setTimeout(() => {
+                try {
+                    isGuest = true;
+                    isGameActive = false;
+                    
+                    // تحميل بيانات الضيف المحفوظة
+                    const savedData = localStorage.getItem('billy_guest_data');
+                    if (savedData) {
+                        try {
+                            const data = JSON.parse(savedData);
+                            coins = data.coins || 20;
+                            dollars = data.dollars || 100;
+                            friends = data.friends || [];
+                        } catch (e) {
+                            friends = [{ name: 'سارة', avatar: '👩', coins: 45 }, { name: 'أحمد', avatar: '👨', coins: 32 }, { name: 'ليلى', avatar: '👩‍🦰', coins: 28 }];
+                            coins = 20; dollars = 100;
+                        }
+                    } else {
+                        friends = [{ name: 'سارة', avatar: '👩', coins: 45 }, { name: 'أحمد', avatar: '👨', coins: 32 }, { name: 'ليلى', avatar: '👩‍🦰', coins: 28 }];
+                        coins = 20; dollars = 100;
+                    }
+
+                    currentUser = { uid: 'guest_' + Date.now(), name: 'ضيف', email: 'guest@billy.com', photoURL: '' };
+                    showMainApp(currentUser);
+                    showMessage(getTranslation('guestWelcome'), true);
+                    speakText('مرحباً ضيف! أنت تلعب كزائر', 'ar');
+                    
+                } catch (error) {
+                    console.error('❌ خطأ في دخول الضيف:', error);
+                    showMessage('❌ حدث خطأ، حاول مرة أخرى', false);
+                } finally {
+                    // إعادة تفعيل الزر
+                    guestBtn.disabled = false;
+                    guestBtn.innerHTML = '<i class="fas fa-user"></i> تسجيل دخول كضيف';
+                }
+            }, 500);
+        });
+
+        // =============================================
+        // 16. مراقبة حالة المصادقة
+        // =============================================
+        onAuthStateChanged(auth, (user) => {
+            if (user && !isGuest) {
+                currentUser = { uid: user.uid, name: user.displayName || 'مستخدم', email: user.email || '', photoURL: user.photoURL || '' };
+                const savedData = localStorage.getItem('billy_data_' + user.uid);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    coins = data.coins || 20; dollars = data.dollars || 100; friends = data.friends || [];
+                }
+                showMainApp(currentUser);
+                showMessage(getTranslation('welcomeBack') + (user.displayName || 'مستخدم') + '!', true);
+            }
+        });
+
+        // ===== تسجيل الخروج =====
+        logoutBtn.addEventListener('click', async function() {
+            if (confirm('⚠️ هل أنت متأكد من تسجيل الخروج؟')) {
+                try {
+                    if (!isGuest) {
+                        await signOut(auth);
+                        if (currentUser) localStorage.removeItem('billy_data_' + currentUser.uid);
+                    } else {
+                        localStorage.removeItem('billy_guest_data');
+                    }
+                    currentUser = null;
+                    isGuest = false;
+                    isGameActive = false;
+                    mainApp.style.display = 'none';
+                    loginScreen.style.display = 'flex';
+                    showMessage('👋 تم تسجيل الخروج', true);
+                } catch (error) {
+                    console.error('❌ خطأ:', error);
+                    showMessage('❌ فشل تسجيل الخروج', false);
+                }
+            }
+        });
+
+        // =============================================
+        // 17. دالة تطبيق اللغة
+        // =============================================
+        function applyLanguage(lang) {
+            const t = translations[lang] || translations.ar;
+            document.querySelector('.camera-box p').textContent = t.cameraHint;
+            if (document.getElementById('predictionText').textContent.includes('انتظر') || document.getElementById('predictionText').textContent.includes('Waiting')) {
+                document.getElementById('predictionText').textContent = t.defaultPrediction;
+            }
+            document.getElementById('matchInput').placeholder = t.matchPlaceholder;
+            if (document.getElementById('matchResult').textContent.includes('انتظر') || document.getElementById('matchResult').textContent.includes('Waiting')) {
+                document.getElementById('matchResult').textContent = t.matchDefault;
+            }
+            document.getElementById('questionInput').placeholder = t.questionPlaceholder;
+            if (document.getElementById('qaResult').textContent.includes('انتظر') || document.getElementById('qaResult').textContent.includes('Waiting')) {
+                document.getElementById('qaResult').textContent = t.questionDefault;
+            }
+            document.getElementById('vampireIntro').innerHTML = `
+                <i class="fas fa-fang" style="font-size:2rem;"></i><br>
+                🧛 ${t.vampireIntro}<br>
+                <span style="font-size:0.8rem; opacity:0.7;">${t.vampireSub}</span>
+            `;
+        }
+
+        // =============================================
+        // 18. التهيئة
+        // =============================================
+        console.log('🧛 بيلي مصاص الدماء جاهز!');
+        applyLanguage('ar');
+        if (window.speechSynthesis) { window.speechSynthesis.getVoices(); }
+        updateGamesStatus(false);
+    </script>
+</body>
+</html>
